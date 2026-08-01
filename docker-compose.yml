@@ -1,0 +1,26 @@
+# Local development infrastructure for TutorMatch.
+# Owner: database
+#
+# Brings up a single PostgreSQL 15 instance. The backend connects to this
+# via DATABASE_URL in backend/.env (see backend/.env.example).
+services:
+  db:
+    image: postgres:15
+    container_name: tutormatch-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: tutormatch
+      POSTGRES_PASSWORD: tutormatch
+      POSTGRES_DB: tutormatch
+    ports:
+      - "5432:5432"
+    volumes:
+      - tutormatch_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tutormatch -d tutormatch"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  tutormatch_pgdata:
